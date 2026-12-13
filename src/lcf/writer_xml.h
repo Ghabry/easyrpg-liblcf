@@ -10,6 +10,10 @@
 #ifndef LCF_WRITER_XML_H
 #define LCF_WRITER_XML_H
 
+#include "lcf/config.h"
+
+#if LCF_SUPPORT_XML
+
 #include <string>
 #include <vector>
 #include <memory>
@@ -139,5 +143,7 @@ inline bool XmlWriter::Is2k3() const {
 }
 
 } //namespace lcf
+
+#endif // LCF_SUPPORT_XML
 
 #endif

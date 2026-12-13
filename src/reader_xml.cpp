@@ -7,6 +7,10 @@
  * file that was distributed with this source code.
  */
 
+#include "lcf/config.h"
+
+#if LCF_SUPPORT_XML
+
 #include <sstream>
 #include <cstdarg>
 #include "lcf/reader_lcf.h"
@@ -280,3 +284,5 @@ void XmlReader::Read<DBArray<double>>(DBArray<double>& val, const std::string& d
 
 
 } //namespace lcf
+
+#endif // LCF_SUPPORT_XML

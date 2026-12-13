@@ -18,8 +18,10 @@ struct RawStruct<rpg::MoveCommand> {
 	static void ReadLcf(rpg::MoveCommand& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const rpg::MoveCommand& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::MoveCommand& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::MoveCommand& ref, XmlWriter& stream);
 	static void BeginXml(rpg::MoveCommand& ref, XmlReader& stream);
+#endif
 };
 
 template <>
@@ -27,8 +29,10 @@ struct RawStruct<std::vector<rpg::MoveCommand> > {
 	static void ReadLcf(std::vector<rpg::MoveCommand>& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const std::vector<rpg::MoveCommand>& ref, LcfWriter& stream);
 	static int LcfSize(const std::vector<rpg::MoveCommand>& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<rpg::MoveCommand>& ref, XmlWriter& stream);
 	static void BeginXml(std::vector<rpg::MoveCommand>& ref, XmlReader& stream);
+#endif
 };
 
 /**
@@ -112,6 +116,7 @@ int RawStruct<rpg::MoveCommand>::LcfSize(const rpg::MoveCommand& ref, LcfWriter&
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<rpg::MoveCommand>::WriteXml(const rpg::MoveCommand& ref, XmlWriter& stream) {
 	stream.BeginElement("MoveCommand");
 	stream.WriteNode("command_id", ref.command_id);
@@ -178,6 +183,7 @@ public:
 void RawStruct<rpg::MoveCommand>::BeginXml(rpg::MoveCommand& ref, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler("MoveCommand", new MoveCommandXmlHandler(ref)));
 }
+#endif
 
 /**
  * Reads Move Commands.
@@ -206,6 +212,7 @@ int RawStruct<std::vector<rpg::MoveCommand> >::LcfSize(const std::vector<rpg::Mo
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<std::vector<rpg::MoveCommand> >::WriteXml(const std::vector<rpg::MoveCommand>& ref, XmlWriter& stream) {
 	std::vector<rpg::MoveCommand>::const_iterator it;
 	for (it = ref.begin(); it != ref.end(); it++)
@@ -230,5 +237,6 @@ private:
 void RawStruct<std::vector<rpg::MoveCommand> >::BeginXml(std::vector<rpg::MoveCommand>& obj, XmlReader& stream) {
 	stream.SetHandler(new MoveCommandVectorXmlHandler(obj));
 }
+#endif
 
 } //namspace lcf

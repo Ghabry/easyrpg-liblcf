@@ -59,6 +59,7 @@ bool LSD_Reader::Save(std::string_view filename, const rpg::Save& save, EngineVe
 	return LSD_Reader::Save(stream, save, engine, encoding);
 }
 
+#if LCF_SUPPORT_XML
 bool LSD_Reader::SaveXml(std::string_view filename, const rpg::Save& save, EngineVersion engine) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -76,6 +77,17 @@ std::unique_ptr<rpg::Save> LSD_Reader::LoadXml(std::string_view filename) {
 	}
 	return LSD_Reader::LoadXml(stream);
 }
+#else
+bool LSD_Reader::SaveXml(std::string_view, const rpg::Save&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<rpg::Save> LSD_Reader::LoadXml(std::string_view) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 std::unique_ptr<rpg::Save> LSD_Reader::Load(std::istream& filestream, std::string_view encoding) {
 	LcfReader reader(filestream, ToString(encoding));
@@ -136,6 +148,7 @@ bool LSD_Reader::Save(std::ostream& filestream, const rpg::Save& save, EngineVer
 	return true;
 }
 
+#if LCF_SUPPORT_XML
 bool LSD_Reader::SaveXml(std::ostream& filestream, const rpg::Save& save, EngineVersion engine) {
 	XmlWriter writer(filestream, engine);
 	if (!writer.IsOk()) {
@@ -161,5 +174,16 @@ std::unique_ptr<rpg::Save> LSD_Reader::LoadXml(std::istream& filestream) {
 	reader.Parse();
 	return std::unique_ptr<rpg::Save>(save);
 }
+#else
+bool LSD_Reader::SaveXml(std::ostream&, const rpg::Save&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<rpg::Save> LSD_Reader::LoadXml(std::istream&) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 } //namespace lcf

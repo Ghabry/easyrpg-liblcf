@@ -19,8 +19,10 @@ struct RawStruct<rpg::TreeMap> {
 	static void ReadLcf(rpg::TreeMap& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const rpg::TreeMap& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::TreeMap& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::TreeMap& ref, XmlWriter& stream);
 	static void BeginXml(rpg::TreeMap& ref, XmlReader& stream);
+#endif
 };
 
 /**
@@ -49,6 +51,7 @@ int RawStruct<rpg::TreeMap>::LcfSize(const rpg::TreeMap& /* ref */, LcfWriter& /
 	return 0;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<rpg::TreeMap>::WriteXml(const rpg::TreeMap& ref, XmlWriter& stream) {
 	stream.BeginElement("TreeMap");
 
@@ -108,5 +111,6 @@ public:
 void RawStruct<rpg::TreeMap>::BeginXml(rpg::TreeMap& ref, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler("TreeMap", new TreeMapXmlHandler(ref)));
 }
+#endif
 
 } //namespace lcf

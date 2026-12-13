@@ -37,6 +37,7 @@ bool LMT_Reader::Save(std::string_view filename, const lcf::rpg::TreeMap& tmap, 
 	return LMT_Reader::Save(stream, tmap, engine, encoding, opt);
 }
 
+#if LCF_SUPPORT_XML
 bool LMT_Reader::SaveXml(std::string_view filename, const lcf::rpg::TreeMap& tmap, EngineVersion engine) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -54,6 +55,17 @@ std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::LoadXml(std::string_view filename
 	}
 	return LMT_Reader::LoadXml(stream);
 }
+#else
+bool LMT_Reader::SaveXml(std::string_view, const lcf::rpg::TreeMap&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::LoadXml(std::string_view) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::Load(std::istream& filestream, std::string_view encoding) {
 	LcfReader reader(filestream, ToString(encoding));
@@ -94,6 +106,7 @@ bool LMT_Reader::Save(std::ostream& filestream, const lcf::rpg::TreeMap& tmap, E
 	return true;
 }
 
+#if LCF_SUPPORT_XML
 bool LMT_Reader::SaveXml(std::ostream& filestream, const lcf::rpg::TreeMap& tmap, EngineVersion engine) {
 	XmlWriter writer(filestream, engine);
 	if (!writer.IsOk()) {
@@ -117,5 +130,16 @@ std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::LoadXml(std::istream& filestream)
 	reader.Parse();
 	return tmap;
 }
+#else
+bool LMT_Reader::SaveXml(std::ostream&, const lcf::rpg::TreeMap&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::LoadXml(std::istream&) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 } //namespace lcf

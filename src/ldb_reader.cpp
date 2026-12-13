@@ -41,6 +41,7 @@ bool LDB_Reader::Save(std::string_view filename, const lcf::rpg::Database& db, s
 	return LDB_Reader::Save(stream, db, encoding, opt);
 }
 
+#if LCF_SUPPORT_XML
 bool LDB_Reader::SaveXml(std::string_view filename, const lcf::rpg::Database& db) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -58,6 +59,17 @@ std::unique_ptr<lcf::rpg::Database> LDB_Reader::LoadXml(std::string_view filenam
 	}
 	return LDB_Reader::LoadXml(stream);
 }
+#else
+bool LDB_Reader::SaveXml(std::string_view, const lcf::rpg::Database&) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<lcf::rpg::Database> LDB_Reader::LoadXml(std::string_view) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 std::unique_ptr<lcf::rpg::Database> LDB_Reader::Load(std::istream& filestream, std::string_view encoding) {
 	LcfReader reader(filestream, ToString(encoding));
@@ -107,6 +119,7 @@ bool LDB_Reader::Save(std::ostream& filestream, const lcf::rpg::Database& db, st
 	return true;
 }
 
+#if LCF_SUPPORT_XML
 bool LDB_Reader::SaveXml(std::ostream& filestream, const lcf::rpg::Database& db) {
 	const auto engine = GetEngineVersion(db);
 	XmlWriter writer(filestream, engine);
@@ -139,5 +152,16 @@ std::unique_ptr<lcf::rpg::Database> LDB_Reader::LoadXml(std::istream& filestream
 
 	return db;
 }
+#else
+bool LDB_Reader::SaveXml(std::ostream&, const lcf::rpg::Database&) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<lcf::rpg::Database> LDB_Reader::LoadXml(std::istream&) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 } // namespace lcf

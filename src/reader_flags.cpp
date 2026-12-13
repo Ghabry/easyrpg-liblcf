@@ -80,6 +80,7 @@ int Flags<S>::LcfSize(const S& /* obj */, LcfWriter& stream) {
 	return num_bytes;
 }
 
+#if LCF_SUPPORT_XML
 template <class S>
 void Flags<S>::WriteXml(const S& obj, XmlWriter& stream) {
 	const bool db_is2k3 = stream.Is2k3();
@@ -126,6 +127,7 @@ template <class S>
 void Flags<S>::BeginXml(S& obj, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler(name, new FlagsXmlHandler<S>(obj)));
 }
+#endif
 
 // Instantiate templates
 #ifdef _MSC_VER

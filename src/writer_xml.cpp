@@ -7,6 +7,10 @@
  * file that was distributed with this source code.
  */
 
+#include "lcf/config.h"
+
+#if LCF_SUPPORT_XML
+
 #include <ostream>
 #include <vector>
 
@@ -265,3 +269,5 @@ template void XmlWriter::WriteNode<DBArray<uint32_t>>(const std::string& name, c
 template void XmlWriter::WriteNode<DBArray<int32_t>>(const std::string& name, const DBArray<int32_t>& val);
 
 } //namespace lcf
+
+#endif // LCF_SUPPORT_XML

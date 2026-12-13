@@ -28,8 +28,10 @@ struct RawStruct<DBString> {
 	static void ReadLcf(DBString& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const DBString& ref, LcfWriter& stream);
 	static int LcfSize(const DBString& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const DBString& ref, XmlWriter& stream);
 	static void BeginXml(DBString& ref, XmlReader& stream);
+#endif
 };
 
 template <>
@@ -37,8 +39,10 @@ struct RawStruct<std::vector<DBString> > {
 	static void ReadLcf(std::vector<DBString>& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const std::vector<DBString>& ref, LcfWriter& stream);
 	static int LcfSize(const std::vector<DBString>& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<DBString>& ref, XmlWriter& stream);
 	static void BeginXml(std::vector<DBString>& ref, XmlReader& stream);
+#endif
 };
 
 void RawStruct<DBString>::ReadLcf(DBString& ref, LcfReader& stream, uint32_t length) {
@@ -56,6 +60,7 @@ int RawStruct<DBString>::LcfSize(const DBString& ref, LcfWriter& stream) {
 	return stream.Decode(ref).size();
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<DBString>::WriteXml(const DBString& ref, XmlWriter& stream) {
 	stream.Write(ref);
 }
@@ -80,6 +85,7 @@ public:
 void RawStruct<DBString>::BeginXml(DBString& ref, XmlReader& stream) {
 	stream.SetHandler(new DbStringXmlHandler(ref));
 }
+#endif
 
 void RawStruct<std::vector<DBString>>::ReadLcf(std::vector<DBString>& ref, LcfReader& stream, uint32_t length) {
 	int index = 0;
@@ -157,6 +163,7 @@ int RawStruct<std::vector<DBString>>::LcfSize(const std::vector<DBString>& ref, 
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<std::vector<DBString>>::WriteXml(const std::vector<DBString>& ref, XmlWriter& stream) {
 	for (size_t i = 0; i < ref.size(); ++i) {
 		const auto& e = ref[i];
@@ -206,5 +213,6 @@ private:
 void RawStruct<std::vector<DBString>>::BeginXml(std::vector<DBString>& obj, XmlReader& stream) {
 	stream.SetHandler(new DbStringVectorXmlHandler(obj));
 }
+#endif
 
 } //namspace lcf

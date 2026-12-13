@@ -161,6 +161,7 @@ int Struct<S>::LcfSize(const S& obj, LcfWriter& stream) {
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 template <class S>
 void Struct<S>::WriteXml(const S& obj, XmlWriter& stream) {
 	IDReader::WriteXmlTag(obj, name, stream);
@@ -215,6 +216,7 @@ template <class S>
 void Struct<S>::BeginXml(S& obj, XmlReader& stream) {
 	stream.SetHandler(new StructFieldXmlHandler<S>(obj));
 }
+#endif
 
 // Read/Write std::vector<Struct>
 
@@ -250,6 +252,7 @@ int Struct<S>::LcfSize(const std::vector<S>& vec, LcfWriter& stream) {
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 template <class S>
 void Struct<S>::WriteXml(const std::vector<S>& vec, XmlWriter& stream) {
 	int count = vec.size();
@@ -278,6 +281,7 @@ template <class S>
 void Struct<S>::BeginXml(std::vector<S>& obj, XmlReader& stream) {
 	stream.SetHandler(new StructVectorXmlHandler<S>(obj));
 }
+#endif
 
 } //namespace lcf
 

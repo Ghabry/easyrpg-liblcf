@@ -19,8 +19,10 @@ struct RawStruct<rpg::Equipment> {
 	static void ReadLcf(rpg::Equipment& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const rpg::Equipment& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::Equipment& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::Equipment& ref, XmlWriter& stream);
 	static void BeginXml(rpg::Equipment& ref, XmlReader& stream);
+#endif
 };
 
 /**
@@ -58,6 +60,7 @@ int RawStruct<rpg::Equipment>::LcfSize(const rpg::Equipment& /* ref */, LcfWrite
 	return 2 * 5;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<rpg::Equipment>::WriteXml(const rpg::Equipment& ref, XmlWriter& stream) {
 	stream.BeginElement("Equipment");
 	stream.WriteNode<int16_t>("weapon_id", ref.weapon_id);
@@ -102,5 +105,6 @@ public:
 void RawStruct<rpg::Equipment>::BeginXml(rpg::Equipment& ref, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler("Equipment", new EquipmentXmlHandler(ref)));
 }
+#endif
 
 } //namespace lcf

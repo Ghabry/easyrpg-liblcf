@@ -18,8 +18,10 @@ struct RawStruct<rpg::Rect> {
 	static void ReadLcf(rpg::Rect& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const rpg::Rect& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::Rect& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::Rect& ref, XmlWriter& stream);
 	static void BeginXml(rpg::Rect& ref, XmlReader& stream);
+#endif
 };
 
 /**
@@ -45,6 +47,7 @@ int RawStruct<rpg::Rect>::LcfSize(const rpg::Rect& /* ref */, LcfWriter& /* stre
 	return 4 * 4;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<rpg::Rect>::WriteXml(const rpg::Rect& ref, XmlWriter& stream) {
 	stream.BeginElement("Rect");
 	stream.WriteNode<int32_t>("l", ref.l);
@@ -86,5 +89,6 @@ public:
 void RawStruct<rpg::Rect>::BeginXml(rpg::Rect& ref, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler("Rect", new RectXmlHandler(ref)));
 }
+#endif
 
 } //namespace lcf

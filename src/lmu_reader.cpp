@@ -43,6 +43,7 @@ bool LMU_Reader::Save(std::string_view filename, const rpg::Map& save, EngineVer
 	return LMU_Reader::Save(stream, save, engine, encoding, opt);
 }
 
+#if LCF_SUPPORT_XML
 bool LMU_Reader::SaveXml(std::string_view filename, const rpg::Map& save, EngineVersion engine) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -60,6 +61,17 @@ std::unique_ptr<rpg::Map> LMU_Reader::LoadXml(std::string_view filename) {
 	}
 	return LMU_Reader::LoadXml(stream);
 }
+#else
+bool LMU_Reader::SaveXml(std::string_view, const rpg::Map&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<rpg::Map> LMU_Reader::LoadXml(std::string_view) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 std::unique_ptr<rpg::Map> LMU_Reader::Load(std::istream& filestream, std::string_view encoding) {
 	LcfReader reader(filestream, ToString(encoding));
@@ -102,6 +114,7 @@ bool LMU_Reader::Save(std::ostream& filestream, const rpg::Map& map, EngineVersi
 	return true;
 }
 
+#if LCF_SUPPORT_XML
 bool LMU_Reader::SaveXml(std::ostream& filestream, const rpg::Map& map, EngineVersion engine) {
 	XmlWriter writer(filestream, engine);
 	if (!writer.IsOk()) {
@@ -126,5 +139,16 @@ std::unique_ptr<rpg::Map> LMU_Reader::LoadXml(std::istream& filestream) {
 	reader.Parse();
 	return map;
 }
+#else
+bool LMU_Reader::SaveXml(std::ostream&, const rpg::Map&, EngineVersion) {
+	Log::Error("XML support is not available");
+	return false;
+}
+
+std::unique_ptr<rpg::Map> LMU_Reader::LoadXml(std::istream&) {
+	Log::Error("XML support is not available");
+	return nullptr;
+}
+#endif
 
 } //namespace lcf

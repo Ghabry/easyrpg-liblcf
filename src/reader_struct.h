@@ -101,6 +101,7 @@ struct TypeReader<T, Category::Void> {
 	static int LcfSize(const T&, LcfWriter&) {
 		return 0;
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T&, XmlWriter&) {
 	}
 	static void BeginXml(T&, XmlReader&) {
@@ -108,6 +109,7 @@ struct TypeReader<T, Category::Void> {
 	static void ParseXml(T& /* ref */, const std::string& /* data */) {
 		//no-op
 	}
+#endif
 };
 
 /**
@@ -118,8 +120,10 @@ struct RawStruct {
 	static void ReadLcf(T& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const T& ref, LcfWriter& stream);
 	static int LcfSize(const T& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream);
 	static void BeginXml(T& ref, XmlReader& stream);
+#endif
 };
 
 template <class T>
@@ -133,6 +137,7 @@ struct TypeReader<T, Category::RawStruct> {
 	static int LcfSize(const T& ref, LcfWriter& stream) {
 		return RawStruct<T>::LcfSize(ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
 		RawStruct<T>::WriteXml(ref, stream);
 	}
@@ -142,6 +147,7 @@ struct TypeReader<T, Category::RawStruct> {
 	static void ParseXml(T& /* ref */, const std::string& /* data */) {
 		//no-op
 	}
+#endif
 };
 
 /**
@@ -191,12 +197,14 @@ struct Primitive {
 	static int LcfSize(const T& /* ref */, LcfWriter& /* stream */) {
 		return LcfSizeT<T>::value;
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
 		stream.Write(ref);
 	}
 	static void ParseXml(T& ref, const std::string& data) {
 		XmlReader::Read(ref, data);
 	}
+#endif
 	private:
 #ifdef LCF_DEBUG_TRACE
 	template <typename U>
@@ -234,12 +242,14 @@ struct Primitive<std::vector<T>> {
 	static int LcfSize(const std::vector<T>& ref, LcfWriter& /* stream */) {
 		return LcfSizeT<T>::value * ref.size();
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<T>& ref, XmlWriter& stream) {
 		stream.Write(ref);
 	}
 	static void ParseXml(std::vector<T>& ref, const std::string& data) {
 		XmlReader::Read(ref, data);
 	}
+#endif
 };
 
 /**
@@ -270,12 +280,14 @@ struct Primitive<int32_t> {
 	static int LcfSize(const int32_t& ref, LcfWriter& /* stream */) {
 		return LcfReader::IntSize(ref);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const int32_t& ref, XmlWriter& stream) {
 		stream.WriteInt(ref);
 	}
 	static void ParseXml(int32_t& ref, const std::string& data) {
 		XmlReader::Read(ref, data);
 	}
+#endif
 };
 
 /**
@@ -295,12 +307,14 @@ struct Primitive<std::string> {
 	static int LcfSize(const std::string& ref, LcfWriter& stream) {
 		return stream.Decode(ref).size();
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::string& ref, XmlWriter& stream) {
 		stream.Write(ref);
 	}
 	static void ParseXml(std::string& ref, const std::string& data) {
 		XmlReader::Read(ref, data);
 	}
+#endif
 };
 
 /**
@@ -325,12 +339,14 @@ struct Primitive<DBBitArray> {
 		(void)stream;
 		return ref.size();
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const DBBitArray& ref, XmlWriter& stream) {
 		stream.Write(ref);
 	}
 	static void ParseXml(DBBitArray& ref, const std::string& data) {
 		XmlReader::Read(ref, data);
 	}
+#endif
 };
 
 
@@ -349,6 +365,7 @@ struct TypeReader<T, Category::Primitive> {
 	static int LcfSize(const T& ref, LcfWriter& stream) {
 		return Primitive<T>::LcfSize(ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
 		Primitive<T>::WriteXml(ref, stream);
 	}
@@ -358,6 +375,7 @@ struct TypeReader<T, Category::Primitive> {
 	static void ParseXml(T& ref, const std::string& data) {
 		Primitive<T>::ParseXml(ref, data);
 	}
+#endif
 };
 
 /**
@@ -376,9 +394,11 @@ struct Field {
 	virtual void WriteLcf(const S& obj, LcfWriter& stream) const = 0;
 	virtual int LcfSize(const S& obj, LcfWriter& stream) const = 0;
 	virtual bool IsDefault(const S& obj, const S& ref, bool is2k3) const = 0;
+#if LCF_SUPPORT_XML
 	virtual void WriteXml(const S& obj, XmlWriter& stream) const = 0;
 	virtual void BeginXml(S& obj, XmlReader& stream) const = 0;
 	virtual void ParseXml(S& obj, const std::string& data) const = 0;
+#endif
 
 	bool isPresentIfDefault(bool db_is2k3) const {
 		if (std::is_same<S,rpg::Terms>::value && db_is2k3 && (id == 0x3 || id == 0x1)) {
@@ -409,6 +429,7 @@ struct TypedField : public Field<S> {
 	int LcfSize(const S& obj, LcfWriter& stream) const {
 		return TypeReader<T>::LcfSize(obj.*ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	void WriteXml(const S& obj, XmlWriter& stream) const {
 		stream.BeginElement(this->name);
 		TypeReader<T>::WriteXml(obj.*ref, stream);
@@ -420,6 +441,7 @@ struct TypedField : public Field<S> {
 	void ParseXml(S& obj, const std::string& data) const {
 		TypeReader<T>::ParseXml(obj.*ref, data);
 	}
+#endif
 	bool IsDefault(const S& a, const S& b, bool) const {
 		return a.*ref == b.*ref;
 	}
@@ -469,9 +491,11 @@ struct EmptyField : public Field<S> {
 		//This is always an "empty block"
 		return 0;
 	}
+#if LCF_SUPPORT_XML
 	void WriteXml(const S& /* obj */, XmlWriter& /* stream */) const { }
 	void BeginXml(S& /* obj */, XmlReader& /* stream */) const { }
 	void ParseXml(S& /* obj */, const std::string& /* data */) const { }
+#endif
 
 	bool IsDefault(const S& /* a */, const S& /* b */, bool) const {
 		return true;
@@ -500,6 +524,7 @@ struct SizeField : public Field<S> {
 		int size = TypeReader<T>::LcfSize(obj.*ref, stream);
 		return LcfReader::IntSize(size);
 	}
+#if LCF_SUPPORT_XML
 	void WriteXml(const S& /* obj */, XmlWriter& /* stream */) const {
 		// no-op
 	}
@@ -509,6 +534,7 @@ struct SizeField : public Field<S> {
 	void ParseXml(S& /* obj */, const std::string& /* data */) const {
 		// no-op
 	}
+#endif
 	bool IsDefault(const S& a, const S& b, bool) const {
 		return (a.*ref).size() == (b.*ref).size();
 	}
@@ -570,6 +596,7 @@ struct IDReaderT<S, true> {
 	static int IDSize(const S& obj) {
 		return LcfReader::IntSize(obj.ID);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXmlTag(const S& obj, const std::string& name, XmlWriter& stream) {
 		stream.BeginElement(name, obj.ID);
 	}
@@ -579,6 +606,7 @@ struct IDReaderT<S, true> {
 				obj.ID = atoi(atts[i + 1]);
 		}
 	}
+#endif
 };
 
 template <class S>
@@ -586,10 +614,12 @@ struct IDReaderT<S, false> {
 	static void ReadID(S& /* obj */, LcfReader& /* stream */) {}
 	static void WriteID(const S& /* obj */, LcfWriter& /* stream */) {}
 	static int IDSize(const S& /* obj */) { return 0; }
+#if LCF_SUPPORT_XML
 	static void WriteXmlTag(const S& /* obj */, const std::string& name, XmlWriter& stream) {
 		stream.BeginElement(name);
 	}
 	static void ReadIDXml(S& /* obj */, const char** /* atts */) {}
+#endif
 };
 
 struct StringComparator {
@@ -614,22 +644,28 @@ private:
 	static void MakeFieldMap();
 	static void MakeTagMap();
 
+#if LCF_SUPPORT_XML
 	template <class T> friend class StructXmlHandler;
 	template <class T> friend class StructVectorXmlHandler;
 	template <class T> friend class StructFieldXmlHandler;
+#endif
 
 public:
 	static void ReadLcf(S& obj, LcfReader& stream);
 	static void WriteLcf(const S& obj, LcfWriter& stream);
 	static int LcfSize(const S& obj, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const S& obj, XmlWriter& stream);
 	static void BeginXml(S& obj, XmlReader& stream);
+#endif
 
 	static void ReadLcf(std::vector<S>& obj, LcfReader& stream);
 	static void WriteLcf(const std::vector<S>& obj, LcfWriter& stream);
 	static int LcfSize(const std::vector<S>& obj, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<S>& obj, XmlWriter& stream);
 	static void BeginXml(std::vector<S>& obj, XmlReader& stream);
+#endif
 };
 
 template <class S>
@@ -652,6 +688,7 @@ struct TypeReader<T, Category::Struct> {
 	static int LcfSize(const T& ref, LcfWriter& stream) {
 		return Struct<T>::LcfSize(ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
 		Struct<T>::WriteXml(ref, stream);
 	}
@@ -661,6 +698,7 @@ struct TypeReader<T, Category::Struct> {
 	static void ParseXml(T& /* ref */, const std::string& /* data */) {
 		// no-op
 	}
+#endif
 };
 
 template <class T>
@@ -674,6 +712,7 @@ struct TypeReader<std::vector<T>, Category::Struct> {
 	static int LcfSize(const std::vector<T>& ref, LcfWriter& stream) {
 		return Struct<T>::LcfSize(ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<T>& ref, XmlWriter& stream) {
 		Struct<T>::WriteXml(ref, stream);
 	}
@@ -683,6 +722,7 @@ struct TypeReader<std::vector<T>, Category::Struct> {
 	static void ParseXml(std::vector<T>& /* ref */, const std::string& /* data */) {
 		// no-op
 	}
+#endif
 };
 
 
@@ -705,8 +745,10 @@ public:
 	static void ReadLcf(S& obj, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const S& obj, LcfWriter& stream);
 	static int LcfSize(const S& obj, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const S& obj, XmlWriter& stream);
 	static void BeginXml(S& obj, XmlReader& stream);
+#endif
 };
 
 template <class S>
@@ -738,6 +780,7 @@ struct TypeReader<T, Category::Flags> {
 	static int LcfSize(const T& ref, LcfWriter& stream) {
 		return Flags<T>::LcfSize(ref, stream);
 	}
+#if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
 		Flags<T>::WriteXml(ref, stream);
 	}
@@ -747,11 +790,13 @@ struct TypeReader<T, Category::Flags> {
 	static void ParseXml(T& /* ref */, const std::string& /* data */) {
 		// no-op
 	}
+#endif
 };
 
 /**
  * Wrapper XML handler class.
  */
+#if LCF_SUPPORT_XML
 class WrapperXmlHandler : public XmlHandler {
 public:
 	WrapperXmlHandler(const char* const name, XmlHandler* handler) :
@@ -767,10 +812,12 @@ private:
 	const char* const name;
 	XmlHandler* handler;
 };
+#endif
 
 /**
  * Root node XML handler.
  */
+#if LCF_SUPPORT_XML
 template <class S>
 class RootXmlHandler : public XmlHandler {
 
@@ -788,6 +835,7 @@ private:
 	const char* const name;
 
 };
+#endif
 
 } //namespace lcf
 

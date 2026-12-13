@@ -20,8 +20,10 @@ struct RawStruct<rpg::EventCommand> {
 	static void ReadLcf(rpg::EventCommand& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const rpg::EventCommand& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::EventCommand& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::EventCommand& ref, XmlWriter& stream);
 	static void BeginXml(rpg::EventCommand& ref, XmlReader& stream);
+#endif
 };
 
 template <>
@@ -29,8 +31,10 @@ struct RawStruct<std::vector<rpg::EventCommand> > {
 	static void ReadLcf(std::vector<rpg::EventCommand>& ref, LcfReader& stream, uint32_t length);
 	static void WriteLcf(const std::vector<rpg::EventCommand>& ref, LcfWriter& stream);
 	static int LcfSize(const std::vector<rpg::EventCommand>& ref, LcfWriter& stream);
+#if LCF_SUPPORT_XML
 	static void WriteXml(const std::vector<rpg::EventCommand>& ref, XmlWriter& stream);
 	static void BeginXml(std::vector<rpg::EventCommand>& ref, XmlReader& stream);
+#endif
 };
 
 /**
@@ -78,6 +82,7 @@ int RawStruct<rpg::EventCommand>::LcfSize(const rpg::EventCommand& event_command
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<rpg::EventCommand>::WriteXml(const rpg::EventCommand& event_command, XmlWriter& stream) {
 	stream.BeginElement("EventCommand");
 	stream.WriteNode("code", event_command.code);
@@ -139,6 +144,7 @@ public:
 void RawStruct<rpg::EventCommand>::BeginXml(rpg::EventCommand& ref, XmlReader& stream) {
 	stream.SetHandler(new WrapperXmlHandler("EventCommand", new EventCommandXmlHandler(ref)));
 }
+#endif
 
 /**
  * Reads event commands.
@@ -205,6 +211,7 @@ int RawStruct<std::vector<rpg::EventCommand> >::LcfSize(const std::vector<rpg::E
 	return result;
 }
 
+#if LCF_SUPPORT_XML
 void RawStruct<std::vector<rpg::EventCommand> >::WriteXml(const std::vector<rpg::EventCommand>& event_commands, XmlWriter& stream) {
 	std::vector<rpg::EventCommand>::const_iterator it;
 	for (it = event_commands.begin(); it != event_commands.end(); it++)
@@ -229,5 +236,6 @@ private:
 void RawStruct<std::vector<rpg::EventCommand> >::BeginXml(std::vector<rpg::EventCommand>& obj, XmlReader& stream) {
 	stream.SetHandler(new EventCommandVectorXmlHandler(obj));
 }
+#endif
 
 } //namespace lcf

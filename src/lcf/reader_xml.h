@@ -11,6 +11,9 @@
 #define LCF_READER_XML_H
 
 #include "lcf/config.h"
+
+#if LCF_SUPPORT_XML
+
 #include "lcf/dbarray.h"
 
 #include <string>
@@ -130,5 +133,7 @@ public:
 };
 
 } //namespace lcf
+
+#endif // LCF_SUPPORT_XML
 
 #endif
