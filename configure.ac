@@ -34,6 +34,10 @@ AS_IF([test "x$enable_xml" != "xno"],[
 ])
 AM_CONDITIONAL(SUPPORT_XML,[test $LCF_SUPPORT_XML == 1])
 
+AC_SUBST([LCF_SUPPORT_WRITE],[1])
+AC_ARG_ENABLE([write-all],[AS_HELP_STRING([--disable-write],[Only support writing of LSD savegames, not LDB/LMT/LMU [default=no]])])
+AS_IF([test "x$enable_write_all" = "xno"],[LCF_SUPPORT_WRITE=0])
+
 AC_SUBST([LCF_SUPPORT_INI],[0])
 AC_ARG_ENABLE([ini],[AS_HELP_STRING([--disable-ini],[Disable INI reading support (inih) [default=no]])])
 AS_IF([test "x$enable_ini" != "xno"],[

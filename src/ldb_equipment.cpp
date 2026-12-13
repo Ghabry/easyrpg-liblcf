@@ -17,8 +17,10 @@ namespace lcf {
 template <>
 struct RawStruct<rpg::Equipment> {
 	static void ReadLcf(rpg::Equipment& ref, LcfReader& stream, uint32_t length);
+#if LCF_SUPPORT_WRITE
 	static void WriteLcf(const rpg::Equipment& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::Equipment& ref, LcfWriter& stream);
+#endif
 #if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::Equipment& ref, XmlWriter& stream);
 	static void BeginXml(rpg::Equipment& ref, XmlReader& stream);
@@ -48,6 +50,7 @@ void RawStruct<rpg::Equipment>::ReadLcf(rpg::Equipment& ref, LcfReader& stream, 
 	stream.Read(ref.accessory_id);
 }
 
+#if LCF_SUPPORT_WRITE
 void RawStruct<rpg::Equipment>::WriteLcf(const rpg::Equipment& ref, LcfWriter& stream) {
 	stream.Write(ref.weapon_id);
 	stream.Write(ref.shield_id);
@@ -59,6 +62,7 @@ void RawStruct<rpg::Equipment>::WriteLcf(const rpg::Equipment& ref, LcfWriter& s
 int RawStruct<rpg::Equipment>::LcfSize(const rpg::Equipment& /* ref */, LcfWriter& /* stream */) {
 	return 2 * 5;
 }
+#endif
 
 #if LCF_SUPPORT_XML
 void RawStruct<rpg::Equipment>::WriteXml(const rpg::Equipment& ref, XmlWriter& stream) {

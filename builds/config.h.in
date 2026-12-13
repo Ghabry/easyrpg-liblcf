@@ -6,5 +6,8 @@
 /* Enable XML reading support (expat) */
 #define LCF_SUPPORT_XML @LCF_SUPPORT_XML@
 
+/* Enable writing of LDB, LMT and LMU (LSD savegames can always be written) */
+#define LCF_SUPPORT_WRITE @LCF_SUPPORT_WRITE@
+
 /* Enable INI reading support (INIH) */
 #define LCF_SUPPORT_INI @LCF_SUPPORT_INI@

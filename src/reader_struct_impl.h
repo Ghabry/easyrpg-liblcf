@@ -109,7 +109,8 @@ conditional_zero_writer(LcfWriter& stream) {
 }
 
 template <class S>
-void Struct<S>::WriteLcf(const S& obj, LcfWriter& stream) {
+void Struct<S>::WriteLcf([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (WriterEnabled<S>::value) {
 	const bool db_is2k3 = stream.Is2k3();
 
 	auto ref = StructDefault<S>::make(db_is2k3);
@@ -136,10 +137,14 @@ void Struct<S>::WriteLcf(const S& obj, LcfWriter& stream) {
 	}
 	// Writing a 0-byte after rpg::Database or rpg::Save breaks the parser in RPG_RT
 	conditional_zero_writer<S>(stream);
+	}
 }
 
 template <class S>
-int Struct<S>::LcfSize(const S& obj, LcfWriter& stream) {
+int Struct<S>::LcfSize([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (!WriterEnabled<S>::value) {
+		return 0;
+	} else {
 	const bool db_is2k3 = stream.Is2k3();
 	int result = 0;
 	auto ref = StructDefault<S>::make(db_is2k3);
@@ -159,6 +164,7 @@ int Struct<S>::LcfSize(const S& obj, LcfWriter& stream) {
 	}
 	result += LcfReader::IntSize(0);
 	return result;
+	}
 }
 
 #if LCF_SUPPORT_XML
@@ -231,17 +237,22 @@ void Struct<S>::ReadLcf(std::vector<S>& vec, LcfReader& stream) {
 }
 
 template <class S>
-void Struct<S>::WriteLcf(const std::vector<S>& vec, LcfWriter& stream) {
+void Struct<S>::WriteLcf([[maybe_unused]] const std::vector<S>& vec, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (WriterEnabled<S>::value) {
 	int count = vec.size();
 	stream.WriteInt(count);
 	for (int i = 0; i < count; i++) {
 		IDReader::WriteID(vec[i], stream);
 		TypeReader<S>::WriteLcf(vec[i], stream);
 	}
+	}
 }
 
 template <class S>
-int Struct<S>::LcfSize(const std::vector<S>& vec, LcfWriter& stream) {
+int Struct<S>::LcfSize([[maybe_unused]] const std::vector<S>& vec, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (!WriterEnabled<S>::value) {
+		return 0;
+	} else {
 	int result = 0;
 	int count = vec.size();
 	result += LcfReader::IntSize(count);
@@ -250,6 +261,7 @@ int Struct<S>::LcfSize(const std::vector<S>& vec, LcfWriter& stream) {
 		result += TypeReader<S>::LcfSize(vec[i], stream);
 	}
 	return result;
+	}
 }
 
 #if LCF_SUPPORT_XML

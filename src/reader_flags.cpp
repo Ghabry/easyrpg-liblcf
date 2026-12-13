@@ -40,7 +40,8 @@ void Flags<S>::ReadLcf(S& obj, LcfReader& stream, uint32_t length) {
 }
 
 template <class S>
-void Flags<S>::WriteLcf(const S& obj, LcfWriter& stream) {
+void Flags<S>::WriteLcf([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (WriterEnabled<S>::value) {
 	const bool db_is2k3 = stream.Is2k3();
 
 	uint8_t byte = 0;
@@ -63,10 +64,14 @@ void Flags<S>::WriteLcf(const S& obj, LcfWriter& stream) {
 	if (bitidx != 0) {
 		stream.Write(byte);
 	}
+	}
 }
 
 template <class S>
-int Flags<S>::LcfSize(const S& /* obj */, LcfWriter& stream) {
+int Flags<S>::LcfSize(const S& /* obj */, [[maybe_unused]] LcfWriter& stream) {
+	if constexpr (!WriterEnabled<S>::value) {
+		return 0;
+	} else {
 	const bool db_is2k3 = stream.Is2k3();
 	int num_bits = 0;
 	for (size_t i = 0; i < num_flags; ++i) {
@@ -78,6 +83,7 @@ int Flags<S>::LcfSize(const S& /* obj */, LcfWriter& stream) {
 	}
 	auto num_bytes = (num_bits + 7) / 8;
 	return num_bytes;
+	}
 }
 
 #if LCF_SUPPORT_XML

@@ -14,6 +14,7 @@
 #include <iostream>
 #endif
 #include <string>
+#include <type_traits>
 #include <vector>
 #include <map>
 #include <cstring>
@@ -31,6 +32,32 @@
 #include "lcf/rpg/treemap.h"
 #include "lcf/rpg/rect.h"
 #include "lcf/rpg/terms.h"
+#if !LCF_SUPPORT_WRITE
+// Types for which writing is enabled when only LSD can be written
+#include "lcf/rpg/moveroute.h"
+#include "lcf/rpg/music.h"
+#include "lcf/rpg/sound.h"
+#include "lcf/rpg/save.h"
+#include "lcf/rpg/saveactor.h"
+#include "lcf/rpg/savecommonevent.h"
+#include "lcf/rpg/saveeasyrpgdata.h"
+#include "lcf/rpg/saveeasyrpgtext.h"
+#include "lcf/rpg/saveeasyrpgwindow.h"
+#include "lcf/rpg/saveeventexecframe.h"
+#include "lcf/rpg/saveeventexecstate.h"
+#include "lcf/rpg/saveinventory.h"
+#include "lcf/rpg/savemapevent.h"
+#include "lcf/rpg/savemapeventbase.h"
+#include "lcf/rpg/savemapinfo.h"
+#include "lcf/rpg/savepanorama.h"
+#include "lcf/rpg/savepartylocation.h"
+#include "lcf/rpg/savepicture.h"
+#include "lcf/rpg/savescreen.h"
+#include "lcf/rpg/savesystem.h"
+#include "lcf/rpg/savetarget.h"
+#include "lcf/rpg/savetitle.h"
+#include "lcf/rpg/savevehiclelocation.h"
+#endif
 #include "log.h"
 
 namespace lcf {
@@ -79,6 +106,72 @@ template <class T>
 struct TypeCategory<std::vector<T>> {
 	static const Category::Index value = TypeCategory<T>::value;
 };
+
+/**
+ * Compile time switch for the LCF writer (WriteLcf / LcfSize / IsDefault).
+ * Normally every type is writable. When LCF_SUPPORT_WRITE is disabled only
+ * the types required for writing LSD savegames are enabled, all other types
+ * get empty writer implementations. This saves a lot of code size.
+ */
+template <class T>
+struct WriterEnabled
+#if LCF_SUPPORT_WRITE
+	: std::true_type {};
+#else
+	: std::false_type {};
+
+
+// All types reachable from rpg::Save
+template <> struct WriterEnabled<DBString> : std::true_type {};
+template <> struct WriterEnabled<rpg::EventCommand> : std::true_type {};
+template <> struct WriterEnabled<rpg::MoveCommand> : std::true_type {};
+template <> struct WriterEnabled<rpg::MoveRoute> : std::true_type {};
+template <> struct WriterEnabled<rpg::Music> : std::true_type {};
+template <> struct WriterEnabled<rpg::Sound> : std::true_type {};
+template <> struct WriterEnabled<rpg::Save> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveActor> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveCommonEvent> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEasyRpgData> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEasyRpgText> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEasyRpgWindow> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEventExecFrame> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEventExecState> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveInventory> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveMapEvent> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveMapEventBase> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveMapInfo> : std::true_type {};
+template <> struct WriterEnabled<rpg::SavePanorama> : std::true_type {};
+template <> struct WriterEnabled<rpg::SavePartyLocation> : std::true_type {};
+template <> struct WriterEnabled<rpg::SavePicture> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveScreen> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveSystem> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveTarget> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveTitle> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveVehicleLocation> : std::true_type {};
+// Flag types used by the types above
+template <> struct WriterEnabled<rpg::SaveEasyRpgText::Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEasyRpgWindow::Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEventExecFrame::EasyRpgFrameRuntime_Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveEventExecState::EasyRpgStateRuntime_Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveMapEventBase::EasyRpgEventRuntime_Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SavePicture::Flags> : std::true_type {};
+template <> struct WriterEnabled<rpg::SaveSystem::ManiacMessageHook_Flags> : std::true_type {};
+#endif
+
+template <class T>
+struct WriterUnwrapVector { using type = T; };
+template <class T>
+struct WriterUnwrapVector<std::vector<T>> { using type = T; };
+
+/**
+ * Checks if the writer of a field type is available. Used to catch types
+ * missing in the WriterEnabled list above.
+ */
+template <class T>
+constexpr bool writer_available_v =
+	TypeCategory<T>::value == Category::Primitive ||
+	TypeCategory<T>::value == Category::Void ||
+	WriterEnabled<typename WriterUnwrapVector<T>::type>::value;
 
 /**
  * Typed data readers.
@@ -131,11 +224,17 @@ struct TypeReader<T, Category::RawStruct> {
 	static void ReadLcf(T& ref, LcfReader& stream, uint32_t length) {
 		RawStruct<T>::ReadLcf(ref, stream, length);
 	}
-	static void WriteLcf(const T& ref, LcfWriter& stream) {
-		RawStruct<T>::WriteLcf(ref, stream);
+	static void WriteLcf([[maybe_unused]] const T& ref, [[maybe_unused]] LcfWriter& stream) {
+		if constexpr (WriterEnabled<T>::value) {
+			RawStruct<T>::WriteLcf(ref, stream);
+		}
 	}
-	static int LcfSize(const T& ref, LcfWriter& stream) {
-		return RawStruct<T>::LcfSize(ref, stream);
+	static int LcfSize([[maybe_unused]] const T& ref, [[maybe_unused]] LcfWriter& stream) {
+		if constexpr (WriterEnabled<T>::value) {
+			return RawStruct<T>::LcfSize(ref, stream);
+		} else {
+			return 0;
+		}
 	}
 #if LCF_SUPPORT_XML
 	static void WriteXml(const T& ref, XmlWriter& stream) {
@@ -423,11 +522,18 @@ struct TypedField : public Field<S> {
 	void ReadLcf(S& obj, LcfReader& stream, uint32_t length) const {
 		TypeReader<T>::ReadLcf(obj.*ref, stream, length);
 	}
-	void WriteLcf(const S& obj, LcfWriter& stream) const {
-		TypeReader<T>::WriteLcf(obj.*ref, stream);
+	void WriteLcf([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) const {
+		if constexpr (WriterEnabled<S>::value) {
+			static_assert(writer_available_v<T>, "Missing WriterEnabled specialization for field type");
+			TypeReader<T>::WriteLcf(obj.*ref, stream);
+		}
 	}
-	int LcfSize(const S& obj, LcfWriter& stream) const {
-		return TypeReader<T>::LcfSize(obj.*ref, stream);
+	int LcfSize([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) const {
+		if constexpr (WriterEnabled<S>::value) {
+			return TypeReader<T>::LcfSize(obj.*ref, stream);
+		} else {
+			return 0;
+		}
 	}
 #if LCF_SUPPORT_XML
 	void WriteXml(const S& obj, XmlWriter& stream) const {
@@ -442,8 +548,12 @@ struct TypedField : public Field<S> {
 		TypeReader<T>::ParseXml(obj.*ref, data);
 	}
 #endif
-	bool IsDefault(const S& a, const S& b, bool) const {
-		return a.*ref == b.*ref;
+	bool IsDefault([[maybe_unused]] const S& a, [[maybe_unused]] const S& b, bool) const {
+		if constexpr (WriterEnabled<S>::value) {
+			return a.*ref == b.*ref;
+		} else {
+			return true;
+		}
 	}
 
 	TypedField(T S::*ref, int id, const char* name, bool present_if_default, bool is2k3) :
@@ -516,13 +626,19 @@ struct SizeField : public Field<S> {
 		int32_t dummy;
 		TypeReader<int32_t>::ReadLcf(dummy, stream, length);
 	}
-	void WriteLcf(const S& obj, LcfWriter& stream) const {
-		int size = TypeReader<T>::LcfSize(obj.*ref, stream);
-		TypeReader<int32_t>::WriteLcf(size, stream);
+	void WriteLcf([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) const {
+		if constexpr (WriterEnabled<S>::value) {
+			int size = TypeReader<T>::LcfSize(obj.*ref, stream);
+			TypeReader<int32_t>::WriteLcf(size, stream);
+		}
 	}
-	int LcfSize(const S& obj, LcfWriter& stream) const {
-		int size = TypeReader<T>::LcfSize(obj.*ref, stream);
-		return LcfReader::IntSize(size);
+	int LcfSize([[maybe_unused]] const S& obj, [[maybe_unused]] LcfWriter& stream) const {
+		if constexpr (WriterEnabled<S>::value) {
+			int size = TypeReader<T>::LcfSize(obj.*ref, stream);
+			return LcfReader::IntSize(size);
+		} else {
+			return 0;
+		}
 	}
 #if LCF_SUPPORT_XML
 	void WriteXml(const S& /* obj */, XmlWriter& /* stream */) const {
@@ -535,8 +651,12 @@ struct SizeField : public Field<S> {
 		// no-op
 	}
 #endif
-	bool IsDefault(const S& a, const S& b, bool) const {
-		return (a.*ref).size() == (b.*ref).size();
+	bool IsDefault([[maybe_unused]] const S& a, [[maybe_unused]] const S& b, bool) const {
+		if constexpr (WriterEnabled<S>::value) {
+			return (a.*ref).size() == (b.*ref).size();
+		} else {
+			return true;
+		}
 	}
 
 	SizeField(const T S::*ref, int id, bool present_if_default, bool is2k3) :

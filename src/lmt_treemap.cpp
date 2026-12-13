@@ -17,8 +17,10 @@ namespace lcf {
 template <>
 struct RawStruct<rpg::TreeMap> {
 	static void ReadLcf(rpg::TreeMap& ref, LcfReader& stream, uint32_t length);
+#if LCF_SUPPORT_WRITE
 	static void WriteLcf(const rpg::TreeMap& ref, LcfWriter& stream);
 	static int LcfSize(const rpg::TreeMap& ref, LcfWriter& stream);
+#endif
 #if LCF_SUPPORT_XML
 	static void WriteXml(const rpg::TreeMap& ref, XmlWriter& stream);
 	static void BeginXml(rpg::TreeMap& ref, XmlReader& stream);
@@ -36,6 +38,7 @@ void RawStruct<rpg::TreeMap>::ReadLcf(rpg::TreeMap& ref, LcfReader& stream, uint
 	Struct<rpg::Start>::ReadLcf(ref.start, stream);
 }
 
+#if LCF_SUPPORT_WRITE
 void RawStruct<rpg::TreeMap>::WriteLcf(const rpg::TreeMap& ref, LcfWriter& stream) {
 	Struct<rpg::MapInfo>::WriteLcf(ref.maps, stream);
 	int count = ref.tree_order.size();
@@ -50,6 +53,7 @@ int RawStruct<rpg::TreeMap>::LcfSize(const rpg::TreeMap& /* ref */, LcfWriter& /
 	/* doesn't matter; this structure never occurs within a chunk */
 	return 0;
 }
+#endif
 
 #if LCF_SUPPORT_XML
 void RawStruct<rpg::TreeMap>::WriteXml(const rpg::TreeMap& ref, XmlWriter& stream) {

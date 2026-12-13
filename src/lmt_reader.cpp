@@ -28,6 +28,7 @@ std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::Load(std::string_view filename, s
 	return LMT_Reader::Load(stream, encoding);
 }
 
+#if LCF_SUPPORT_WRITE
 bool LMT_Reader::Save(std::string_view filename, const lcf::rpg::TreeMap& tmap, EngineVersion engine, std::string_view encoding, SaveOpt opt) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -36,6 +37,12 @@ bool LMT_Reader::Save(std::string_view filename, const lcf::rpg::TreeMap& tmap, 
 	}
 	return LMT_Reader::Save(stream, tmap, engine, encoding, opt);
 }
+#else
+bool LMT_Reader::Save(std::string_view, const lcf::rpg::TreeMap&, EngineVersion, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LMT_Reader::SaveXml(std::string_view filename, const lcf::rpg::TreeMap& tmap, EngineVersion engine) {
@@ -88,6 +95,7 @@ std::unique_ptr<lcf::rpg::TreeMap> LMT_Reader::Load(std::istream& filestream, st
 	return tmap;
 }
 
+#if LCF_SUPPORT_WRITE
 bool LMT_Reader::Save(std::ostream& filestream, const lcf::rpg::TreeMap& tmap, EngineVersion engine, std::string_view encoding, SaveOpt opt) {
 	LcfWriter writer(filestream, engine, ToString(encoding));
 	if (!writer.IsOk()) {
@@ -105,6 +113,12 @@ bool LMT_Reader::Save(std::ostream& filestream, const lcf::rpg::TreeMap& tmap, E
 	TypeReader<rpg::TreeMap>::WriteLcf(tmap, writer);
 	return true;
 }
+#else
+bool LMT_Reader::Save(std::ostream&, const lcf::rpg::TreeMap&, EngineVersion, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LMT_Reader::SaveXml(std::ostream& filestream, const lcf::rpg::TreeMap& tmap, EngineVersion engine) {

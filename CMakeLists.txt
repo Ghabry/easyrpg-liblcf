@@ -12,6 +12,7 @@ option(LIBLCF_WITH_INI "INI parsing support (inih, required when building EasyRP
 option(LIBLCF_WITH_ICU "ICU encoding handling (when disabled only windows-1252 is supported, default: ON)" ON)
 option(LIBLCF_WITH_XML "XML reading support (expat, default: ON)" ON)
 option(LIBLCF_UPDATE_MIMEDB "Whether to run update-mime-database after install (default: ON)" ON)
+option(LIBLCF_ENABLE_WRITE "Support writing of LDB, LMT and LMU files. When disabled only LSD (savegames) can be written (default: ON)" ON)
 option(LIBLCF_ENABLE_TOOLS "Whether to build the tools (default: ON)" ${LIBLCF_MAIN_PROJECT})
 option(LIBLCF_ENABLE_TESTS "Whether to build the unit tests (default: ON)" ${LIBLCF_MAIN_PROJECT})
 option(LIBLCF_ENABLE_BENCHMARKS "Whether to build the benchmarks (default: OFF)" OFF)
@@ -395,6 +396,11 @@ if(LIBLCF_WITH_ICU)
 		set(LCF_SUPPORT_ICU 2)
 		list(APPEND LIBLCF_DEPS "icu")
 	endif()
+endif()
+
+set(LCF_SUPPORT_WRITE 0)
+if(LIBLCF_ENABLE_WRITE)
+	set(LCF_SUPPORT_WRITE 1)
 endif()
 
 # expat

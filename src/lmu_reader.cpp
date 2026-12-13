@@ -34,6 +34,7 @@ std::unique_ptr<rpg::Map> LMU_Reader::Load(std::string_view filename, std::strin
 	return LMU_Reader::Load(stream, encoding);
 }
 
+#if LCF_SUPPORT_WRITE
 bool LMU_Reader::Save(std::string_view filename, const rpg::Map& save, EngineVersion engine, std::string_view encoding, SaveOpt opt) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -42,6 +43,12 @@ bool LMU_Reader::Save(std::string_view filename, const rpg::Map& save, EngineVer
 	}
 	return LMU_Reader::Save(stream, save, engine, encoding, opt);
 }
+#else
+bool LMU_Reader::Save(std::string_view, const rpg::Map&, EngineVersion, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LMU_Reader::SaveXml(std::string_view filename, const rpg::Map& save, EngineVersion engine) {
@@ -95,6 +102,7 @@ std::unique_ptr<rpg::Map> LMU_Reader::Load(std::istream& filestream, std::string
 	return map;
 }
 
+#if LCF_SUPPORT_WRITE
 bool LMU_Reader::Save(std::ostream& filestream, const rpg::Map& map, EngineVersion engine, std::string_view encoding, SaveOpt opt) {
 	LcfWriter writer(filestream, engine, ToString(encoding));
 	if (!writer.IsOk()) {
@@ -113,6 +121,12 @@ bool LMU_Reader::Save(std::ostream& filestream, const rpg::Map& map, EngineVersi
 	Struct<rpg::Map>::WriteLcf(map, writer);
 	return true;
 }
+#else
+bool LMU_Reader::Save(std::ostream&, const rpg::Map&, EngineVersion, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LMU_Reader::SaveXml(std::ostream& filestream, const rpg::Map& map, EngineVersion engine) {

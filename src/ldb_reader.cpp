@@ -32,6 +32,7 @@ std::unique_ptr<lcf::rpg::Database> LDB_Reader::Load(std::string_view filename, 
 	return LDB_Reader::Load(stream, encoding);
 }
 
+#if LCF_SUPPORT_WRITE
 bool LDB_Reader::Save(std::string_view filename, const lcf::rpg::Database& db, std::string_view encoding, SaveOpt opt) {
 	std::ofstream stream(ToString(filename), std::ios::binary);
 	if (!stream.is_open()) {
@@ -40,6 +41,12 @@ bool LDB_Reader::Save(std::string_view filename, const lcf::rpg::Database& db, s
 	}
 	return LDB_Reader::Save(stream, db, encoding, opt);
 }
+#else
+bool LDB_Reader::Save(std::string_view, const lcf::rpg::Database&, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LDB_Reader::SaveXml(std::string_view filename, const lcf::rpg::Database& db) {
@@ -100,6 +107,7 @@ std::unique_ptr<lcf::rpg::Database> LDB_Reader::Load(std::istream& filestream, s
 	return db;
 }
 
+#if LCF_SUPPORT_WRITE
 bool LDB_Reader::Save(std::ostream& filestream, const lcf::rpg::Database& db, std::string_view encoding, SaveOpt opt) {
 	const auto engine = GetEngineVersion(db);
 	LcfWriter writer(filestream, engine, ToString(encoding));
@@ -118,6 +126,12 @@ bool LDB_Reader::Save(std::ostream& filestream, const lcf::rpg::Database& db, st
 	TypeReader<rpg::Database>::WriteLcf(db, writer);
 	return true;
 }
+#else
+bool LDB_Reader::Save(std::ostream&, const lcf::rpg::Database&, std::string_view, SaveOpt) {
+	Log::Error("Writing is not available in this build of liblcf");
+	return false;
+}
+#endif
 
 #if LCF_SUPPORT_XML
 bool LDB_Reader::SaveXml(std::ostream& filestream, const lcf::rpg::Database& db) {
