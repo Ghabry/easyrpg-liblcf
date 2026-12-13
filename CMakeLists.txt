@@ -339,6 +339,12 @@ if (NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
 	target_compile_options(lcf PRIVATE "-fno-math-errno")
 endif()
 
+# Shared by homebrew platforms
+if(NINTENDO_3DS OR NINTENDO_WII OR NINTENDO_WIIU OR NINTENDO_WIIU OR NINTENDO_SWITCH OR VITA OR PS4)
+	target_compile_options(lcf PUBLIC
+		-fno-exceptions -fno-rtti -fno-asynchronous-unwind-tables )
+endif()
+
 # endianess checking
 if(${CMAKE_VERSION} VERSION_GREATER_EQUAL 3.20)
 	if (CMAKE_CXX_BYTE_ORDER STREQUAL "BIG_ENDIAN")
